@@ -386,7 +386,7 @@ def check_case():
     rows = _blank_rows(names, labels, "C 묶음의 적기 셀")
     _show(rows)
     if all(row["status"] == PASS for row in rows):
-        print("\n아래 네 줄을 복사해 README 의 \"환각 사례 1건\" 아래에 붙여 넣습니다.\n")
+        print("\n아래 네 줄을 복사해 README 의 \"환각 사례 1건\" 아래 빈 네 줄을 지우고 그 자리에 붙여 넣습니다.\n")
         for name, label in labels:
             print("- %s: %s" % (label, _one_line(names[name])))
 
@@ -513,7 +513,7 @@ def _submit_rows():
     changed = [line[3:].strip().strip('"') for line in (status[1].splitlines() if status is not None else [])]
     changed = [name for name in changed if name and name != ".env"]
     if changed:
-        rows.append(_row("올라갈 파일", ", ".join(changed[:8]) + (" 외 %d개" % (len(changed) - 8) if len(changed) > 8 else ""), PASS))
+        rows.append(_row("참고: 올라갈 파일", ", ".join(changed[:8]) + (" 외 %d개" % (len(changed) - 8) if len(changed) > 8 else ""), PASS))
     return rows
 
 
