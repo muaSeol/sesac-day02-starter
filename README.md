@@ -17,7 +17,7 @@
 | `day02_checks.py` | 노트북의 준비 셀과 확인 셀이 쓰는 검사 코드입니다. 고치지 않습니다 |
 | `.env.example` | `.env` 에 적을 줄의 예시입니다. 여기에는 키를 적지 않습니다 |
 | `pyproject.toml`, `uv.lock`, `.python-version` | `uv sync` 가 읽는 설정입니다. 파이썬 3.12 와 패키지(ipykernel, requests, python-dotenv)가 적혀 있습니다 |
-| `.gitignore` | git 에 올리지 않을 파일의 목록입니다. `.env` 줄은 수업에서 직접 넣습니다 |
+| `.gitignore` | git 에 올리지 않을 파일의 목록입니다. API 키를 적는 `.env` 도 이미 들어 있습니다 |
 
 ## 오늘 할 일
 
@@ -26,7 +26,7 @@
 오전(주강사)
 
 - [ ] 0절 오늘 완성본 시연
-- [ ] 1절 첫 호출: 스타터 받기와 `uv sync`, Upstage API 키 발급과 `.env`, `.gitignore` 에 `.env` 넣기, `day02_01_first_call.ipynb` 의 A~C
+- [ ] 1절 첫 호출: 스타터 받기와 `uv sync`, Upstage API 키 발급과 `.env`, `day02_01_first_call.ipynb` 의 A~C
 - [ ] 2절 파이썬 최소 문법: `day02_01_first_call.ipynb` 의 D1~D5 와 확인
 - [ ] 3절 답변 생성 원리와 답변 조절: `day02_02_control.ipynb` 의 A~C
 - [ ] 4절 토큰: `day02_02_control.ipynb` 의 D
@@ -87,6 +87,6 @@
 - [ ] 꼬리 질문을 포함해 5턴 대화를 했다
 - [ ] 턴별 입력과 출력 토큰 수를 확인했다
 - [ ] 같은 시작 입력의 첫 면접 질문을 temperature 0 과 1 에서 2회씩 받아 표로 비교했다
-- [ ] `.env` 를 `.gitignore` 에 넣은 뒤 내 저장소에 올렸다
+- [ ] 과제 노트북 G 묶음의 확인 셀이 모두 통과한 뒤 내 저장소에 올렸다
 - [ ] 환각 사례 1건을 위 "제출할 내용"에 적었다
 - [ ] 주요 기능, 시스템 구조, 핵심 코드 원리를 위 "제출할 내용"에 적었다

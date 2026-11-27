@@ -8,4 +8,5 @@ __pycache__/
 # Mac 이 저절로 만드는 파일
 .DS_Store
 
-# API 키를 적는 파일(.env)은 수업에서 이 아래 새 줄에 직접 넣습니다
+# API 키를 적는 파일(GitHub 에 올리지 않음)
+.env

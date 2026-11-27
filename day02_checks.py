@@ -110,7 +110,7 @@ def _example_has_key(folder):
     for name, value in _env_pairs(example):
         if name == KEY_NAME and value and GUIDE_EXAMPLE_KEY not in value:
             return _again(".env.example 에 키가 적혀 있습니다. .env.example 은 GitHub 에 함께 올라가는 예시 파일입니다.",
-                          ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다. 이미 push 했다면 그 키는 폐기하고 새로 발급합니다(06절)."
+                          ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다. 이미 push 했다면 그 키는 폐기하고 새로 발급합니다(05절)."
                           % KEY_NAME)
     return None
 
@@ -470,7 +470,7 @@ def _submit_rows():
         rows.append(_row(".gitignore 에 .env", "있음", PASS))
     else:
         rows.append(_row(".gitignore 에 .env", "없음", AGAIN,
-                         ".gitignore 맨 아래 새 줄에 .env 한 줄을 적고 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)." % DOC_KEY))
+                         stop + "이 화면을 현장조교에게 보여 줍니다."))
     # 2. .env 와 비슷한 이름의 파일(.env.txt, env, .env copy 등)은 .gitignore 에 걸리지 않고 올라갑니다.
     similar = sorted(p for p in upload if _looks_like_env(p))
     if similar:
@@ -489,10 +489,10 @@ def _submit_rows():
         rows.append(_row("올릴 목록에 .env", "지난 commit 에 들어 있음", AGAIN, stop + "아래 commit 기록 줄의 할 일을 따릅니다."))
     elif staged:
         rows.append(_row("올릴 목록에 .env", "들어 있음(git add 로 넣음)", AGAIN,
-                         stop + "터미널에서 git rm --cached .env 를 입력해 올릴 목록에서 뺍니다. 내 컴퓨터의 .env 는 그대로 남습니다(%s의 09절)." % DOC_MATERIALS))
+                         stop + "commit 하지 말고 이 화면을 현장조교에게 보여 줍니다."))
     elif untracked:
         rows.append(_row("올릴 목록에 .env", "git add . 를 하면 들어감", AGAIN,
-                         "위 첫 줄대로 .gitignore 에 .env 를 넣은 뒤 이 셀을 다시 실행합니다."))
+                         stop + "git add 를 하지 말고 이 화면을 현장조교에게 보여 줍니다."))
     else:
         rows.append(_row("올릴 목록에 .env", "없음", PASS))
     # 4. commit 기록: GitHub 에 올라간 것과 아직 올리지 않은 것(한 번 넣었다 뺀 commit 도)을 봅니다.
@@ -504,7 +504,7 @@ def _submit_rows():
         rows.append(_row("commit 기록에 .env", "GitHub 에 올라간 commit 에 있음", AGAIN, _leaked_todo()))
     elif local:
         rows.append(_row("commit 기록에 .env", "아직 올리지 않은 commit %d개에 있음" % len(local), AGAIN,
-                         stop + "이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 09절)." % DOC_MATERIALS))
+                         stop + "이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다."))
     else:
         rows.append(_row("commit 기록에 .env", "없음", PASS))
     # 5. .env 의 키 값이 올라갈 수 있는 파일(노트북 원문 포함)과 아직 올리지 않은 commit 에 들어 있는지 봅니다.
@@ -518,7 +518,7 @@ def _submit_rows():
 
 
 def _leaked_todo():
-    return ("push 는 더 하지 않습니다. 올라간 키는 이미 노출된 것이라 먼저 %s의 06절대로 키를 폐기하고 새로 발급합니다. "
+    return ("push 는 더 하지 않습니다. 올라간 키는 이미 노출된 것이라 먼저 %s의 05절대로 키를 폐기하고 새로 발급합니다. "
             "그다음 이 화면을 현장조교에게 보여 줍니다." % DOC_KEY)
 
 
@@ -550,7 +550,7 @@ def _key_row(upload, stop):
         names = sorted(set(found) | set(local))
         todo = stop + "그 파일에서 키를 지우고 저장합니다(키는 .env 에만 둡니다). 그다음 이 셀을 다시 실행합니다."
         if local:
-            todo = stop + "아직 올리지 않은 commit 에 키가 남아 있습니다. 이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 09절)." % DOC_MATERIALS
+            todo = stop + "아직 올리지 않은 commit 에 키가 남아 있습니다. 이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다."
         return _row("키가 든 파일", "있음: " + ", ".join(names[:5]), AGAIN, todo)
     return _row("키가 든 파일", "없음", PASS)
 
