@@ -1,7 +1,7 @@
-"""2일차 노트북의 준비 셀과 확인 셀이 부르는 검사 코드입니다.
+"""2일차 노트북의 준비 셀과 확인 셀이 호출하는 검사 코드입니다.
 
-배우는 코드가 아니므로 읽거나 고치지 않아도 됩니다. 노트북의 셀은 이 파일의 함수를 한 줄로 부릅니다.
-- 이 파일을 불러오면(import) 그 뒤로 셀에서 생긴 문제를 영어 오류 화면 대신 한글 안내로 보여 줍니다.
+배우는 코드가 아니므로 읽거나 고치지 않아도 됩니다. 노트북의 셀은 이 파일의 함수를 한 줄로 호출합니다.
+- 이 파일을 가져오면(import) 그 뒤로 셀에서 생긴 문제를 영어 오류 화면 대신 한글 안내로 보여 줍니다.
 - API 키 값은 어디에도 출력하지 않습니다. 컴퓨터의 폴더 경로도 출력하지 않습니다.
 - 파이썬 3.12 가 아닌 커널에서도 한글 안내가 나오도록 오래된 파이썬에서도 되는 문법만 씁니다.
 """
@@ -16,10 +16,10 @@ from pathlib import Path
 URL = "https://api.upstage.ai/v1/chat/completions"
 KEY_NAME = "UPSTAGE_API_KEY"
 KEYS_PAGE = "https://console.upstage.ai/api-keys"
-GUIDE_EXAMPLE_KEY = "여기에-복사한-키"  # 가이드 문서 "Upstage API 키 발급과 .env" 03절의 예시 글자
+GUIDE_EXAMPLE_KEY = "여기에-복사한-키"  # 문서 "Upstage API 키 발급과 .env" 03절의 예시 글자
 
-# "다시"가 나왔을 때 돌아갈 가이드 문서(제목과 절)
-DOC_KEY = '가이드 문서 "Upstage API 키 발급과 .env"'
+# "다시"가 나왔을 때 돌아갈 문서(제목과 절)
+DOC_KEY = '문서 "Upstage API 키 발급과 .env"'
 DOC_MATERIALS = '문서 "2일차 실습 자료"'
 
 PASS = "통과"
@@ -74,9 +74,9 @@ def check_setup():
 def _key_problem(key):
     if key.strip() == "":
         return _again("%s= 뒤가 비어 있습니다." % KEY_NAME,
-                      "= 뒤에 키를 붙여 넣고 저장합니다. 탭의 파일 이름 옆에 동그라미가 있으면 아직 저장하지 않은 것입니다(Windows Ctrl+S, macOS Command+S). 그다음 이 셀을 다시 실행합니다.")
+                      "= 뒤에 키를 붙여 넣고 저장합니다. 탭의 파일 이름 옆에 동그라미가 있으면 아직 저장하지 않은 것입니다(Windows Ctrl+S, Mac Command+S). 그다음 이 셀을 다시 실행합니다.")
     if GUIDE_EXAMPLE_KEY in key:
-        return _again("가이드 문서의 예시 글자(%s)가 그대로 있습니다." % GUIDE_EXAMPLE_KEY,
+        return _again("문서의 예시 글자(%s)가 그대로 있습니다." % GUIDE_EXAMPLE_KEY,
                       "예시 글자를 지우고 Upstage Console 에서 복사한 키를 붙여 넣어 저장한 뒤 이 셀을 다시 실행합니다.")
     if any(ch in key for ch in "\u201c\u201d\u2018\u2019"):
         return _again("키 앞뒤에 둥근 따옴표(\u201c \u201d)가 들어 있습니다.",
@@ -85,7 +85,7 @@ def _key_problem(key):
         return _again("키에 한글이나 다른 글자가 섞여 있습니다.",
                       "= 뒤에는 복사한 키만 남기고 저장한 뒤 이 셀을 다시 실행합니다.")
     if any(ch.isspace() for ch in key):
-        return _again("키 가운데에 빈칸이 있습니다.",
+        return _again("키에 띄어쓰기가 들어 있습니다.",
                       "키를 다시 복사해 한 번에 붙여 넣고 저장한 뒤 이 셀을 다시 실행합니다.")
     return None
 
@@ -110,8 +110,8 @@ def _example_has_key(folder):
     for name, value in _env_pairs(example):
         if name == KEY_NAME and value and GUIDE_EXAMPLE_KEY not in value:
             return _again(".env.example 에 키가 적혀 있습니다. .env.example 은 GitHub 에 함께 올라가는 예시 파일입니다.",
-                          ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다. 이미 push 했다면 그 키는 폐기하고 새로 발급합니다(05절)."
-                          % KEY_NAME)
+                          ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다. 이미 push 했다면 %s의 05절에 따라 그 키를 폐기하고 새로 발급합니다."
+                          % (KEY_NAME, DOC_KEY))
     return None
 
 
@@ -185,11 +185,11 @@ def _http_text(status, body):
     if status == 400 and param == "temperature":
         return _again("temperature 값이 받을 수 있는 범위를 벗어났습니다(400).", "temperature 는 0 부터 2 까지 넣을 수 있습니다. 값을 고쳐 다시 실행합니다.")
     if status == 400 and param:
-        return _again("설정 값 %s 가 받을 수 있는 범위를 벗어났습니다(400)." % param, "바꾼 값을 처음 값으로 되돌리거나 고쳐 다시 실행합니다.")
+        return _again("파라미터 %s 의 값이 받을 수 있는 범위를 벗어났습니다(400)." % param, "바꾼 값을 처음 값으로 되돌리거나 고쳐 다시 실행합니다.")
     if status == 400:
         return _again("Upstage 가 요청 내용을 받지 않았습니다(400).", '모델 이름의 철자("solar-mini-4", "solar-pro-4")와 바꾼 값을 확인하고 다시 실행합니다.')
     if status == 404:
-        return _again("요청을 보낸 주소(URL)가 틀렸습니다(404).", "URL 을 %s 로 되돌리고 다시 실행합니다." % URL)
+        return _again("요청을 보낸 엔드포인트(URL)를 찾지 못했습니다(404).", "URL 을 %s 로 되돌리고 다시 실행합니다." % URL)
     if status >= 500:
         return _again("Upstage 서버에 잠깐 문제가 있습니다(%d)." % status, "잠시 뒤 이 셀을 다시 실행합니다. 계속되면 강사에게 알립니다.")
     return _again("Upstage 가 오류를 돌려보냈습니다(상태 번호 %d)." % status, "이 화면을 강사나 현장조교에게 보여 줍니다.")
@@ -320,11 +320,11 @@ def _install():
 _install()
 
 
-# ---------------------------------------------------------------- 멀티턴 셀이 부르는 함수
+# ---------------------------------------------------------------- 멀티턴 셀이 호출하는 함수
 
 
 def prepare_turn(turns, turn, text, first=1):
-    """턴 셀이 부릅니다. 이번 턴을 보내도 되면 True, 아니면 안내를 보여 주고 False 를 돌려줍니다.
+    """턴 셀이 호출합니다. 이번 턴을 보내도 되면 True, 아니면 안내를 보여 주고 False 를 돌려줍니다.
 
     - 칸이 비었거나 앞 턴을 건너뛰었으면 보내지 않습니다.
     - 앞 턴을 다시 했으면 그 뒤 턴의 대화를 지웁니다(대화가 겹쳐 쌓이지 않게).
@@ -352,7 +352,7 @@ def prepare_turn(turns, turn, text, first=1):
 
 
 def check_my_question():
-    """노트북 01 확인: 내가 정한 질문으로 ask 를 불러 답이 나오는지 봅니다(모델 호출 1회)."""
+    """노트북 01 확인: 내가 정한 질문으로 ask 를 호출해 답이 나오는지 봅니다(모델 호출 1회)."""
     names = _names()
     if "my_question" not in names:
         print("%s: 바로 위 적기 셀(my_question)을 먼저 실행합니다." % NOT_YET)
@@ -366,7 +366,7 @@ def check_my_question():
         return
     answer = names["ask"](question)
     if isinstance(answer, str) and answer.strip():
-        print("%s: 내 질문으로 함수 ask 를 불러 답을 받았습니다.\n\n질문: %s\n답: %s" % (PASS, question, answer))
+        print("%s: 내 질문으로 함수 ask 를 호출해 답을 받았습니다.\n\n질문: %s\n답: %s" % (PASS, question, answer))
     else:
         print(_again("답이 비어 있습니다.", "질문을 조금 바꿔 다시 실행합니다. 계속 비어 있으면 강사에게 알립니다."))
 
@@ -458,7 +458,7 @@ def check_readme():
 
 def _submit_rows():
     if shutil.which("git") is None:
-        return [_row("git", "찾지 못함", AGAIN, "git 이 설치돼 있어야 합니다. 1일차 가이드 문서 \"Git 설치 및 설정\"을 보고, VS Code 를 다시 연 뒤 이 셀을 실행합니다.")]
+        return [_row("git", "찾지 못함", AGAIN, "git 이 설치돼 있어야 합니다. 문서 \"Git 설치와 처음 설정\"을 보고, VS Code 를 다시 연 뒤 이 셀을 실행합니다.")]
     inside = _git(["rev-parse", "--is-inside-work-tree"])
     if inside is None or inside[0] != 0 or inside[1].strip() != "true":
         return [_row("git 저장소", "아님", AGAIN, "이 폴더가 git 저장소가 아닙니다. %s의 02절과 03절대로 내 저장소를 받아 그 폴더에서 엽니다." % DOC_MATERIALS)]
@@ -742,7 +742,7 @@ def _row(item, value, status, todo=""):
 def _closing(rows):
     statuses = [row["status"] for row in rows]
     if NOT_YET in statuses and AGAIN not in statuses:
-        return "아직 실행하지 않은 셀이 있습니다. 할 일을 따라 한 뒤 이 셀을 다시 실행합니다."
+        return "아직 마치지 않은 항목이 있습니다. 할 일을 따라 한 뒤 이 셀을 다시 실행합니다."
     if AGAIN in statuses:
         return "다시가 나온 줄은 할 일을 따라 한 뒤 이 셀을 다시 실행합니다."
     return "모두 통과입니다."

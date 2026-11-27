@@ -2,7 +2,7 @@
 
 숙명여대 SeSAC AI 과정 2일차(2026-12-02 수)에 받는 저장소입니다. 이 저장소에서 Solar 를 처음 호출하고, 과제로 면접 연습 챗봇을 만들어 내 저장소(`sesac-day02`)에 올립니다.
 
-저장소를 받는 방법, 커널 고르기, 올리는 순서는 문서 "2일차 실습 자료", API 키와 `.env` 는 가이드 문서 "Upstage API 키 발급과 .env"에 있습니다.
+저장소를 받는 방법, 커널 고르기, 올리는 순서는 강의 사이트의 문서 "2일차 실습 자료", API 키와 `.env` 는 강의 사이트의 문서 "Upstage API 키 발급과 .env"에 있습니다.
 
 이 저장소는 공개 저장소라 누구나 볼 수 있습니다. 실명, 연락처, API 키는 어디에도 적지 않습니다.
 
@@ -25,24 +25,24 @@
 
 오전(주강사)
 
-- [ ] 0절 오늘 완성본 시연
-- [ ] 1절 첫 호출: 스타터 받기와 `uv sync`, Upstage API 키 발급과 `.env`, `day02_01_first_call.ipynb` 의 A~C
-- [ ] 2절 파이썬 최소 문법: `day02_01_first_call.ipynb` 의 D1~D5 와 확인
-- [ ] 3절 답변 생성 원리와 답변 조절: `day02_02_control.ipynb` 의 A~C
-- [ ] 4절 토큰: `day02_02_control.ipynb` 의 D
-- [ ] 5절 싱글턴과 멀티턴: `day02_02_control.ipynb` 의 E
-- [ ] 6절 공식 문서: `day02_02_control.ipynb` 의 F
+- [ ] 덱 "오늘 만들 것과 목표": 오늘 완성본 시연
+- [ ] 덱 "첫 호출: API와 API 키": 스타터 받기와 `uv sync`, Upstage API 키 발급과 `.env`, `day02_01_first_call.ipynb` 의 A~C
+- [ ] 덱 "파이썬 최소 문법: 코드 읽기": `day02_01_first_call.ipynb` 의 D1~D5 와 확인
+- [ ] 덱 "LLM 답변 생성 원리와 답변 조절": `day02_02_control.ipynb` 의 A~C
+- [ ] 덱 "토큰과 비용": `day02_02_control.ipynb` 의 D
+- [ ] 덱 "싱글턴과 멀티턴": `day02_02_control.ipynb` 의 E
+- [ ] 덱 "공식 문서 함께 보기": `day02_02_control.ipynb` 의 F
 
 오후(주강사)
 
-- [ ] 7절 환각과 한계: `day02_03_hallucination.ipynb` 의 A~C
-- [ ] 8절 생성형 AI 서비스 지형, 9절 AI 직무 지도
-- [ ] 10절 과제 시작: `day02_hw_interview_chatbot.ipynb` 의 A~B 를 함께
+- [ ] 덱 "환각과 한계": `day02_03_hallucination.ipynb` 의 A~C
+- [ ] 덱 "생성형 AI 서비스 지형", 덱 "AI 직무 지도"
+- [ ] 덱 "과제 시작": `day02_hw_interview_chatbot.ipynb` 의 A~B 를 함께
 
 과제(현장조교 시간)
 
 - [ ] `day02_hw_interview_chatbot.ipynb` 의 C~H
-- [ ] TIL 정리
+- [ ] TIL 정리: 각자 블로그나 노션에 ① 오늘 배운 것 ② 막힌 곳과 푼 방법 ③ 아직 헷갈리는 것
 
 막혔을 때
 
