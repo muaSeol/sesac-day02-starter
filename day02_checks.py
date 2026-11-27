@@ -51,9 +51,13 @@ def check_setup():
     if example_problem:
         raise Stop(example_problem)
     if not env_file.is_file():
-        raise Stop(_again(".env 파일을 찾지 못했습니다." + _lookalike(folder),
-                          "README.md 와 같은 자리에 .env 파일을 만들고 %s= 뒤에 키를 붙여 넣어 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)."
-                          % (KEY_NAME, DOC_KEY)))
+        similar = _lookalike(folder)
+        todo = ("README.md 와 같은 자리에 .env 파일을 만들고 %s= 뒤에 키를 붙여 넣어 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)."
+                % (KEY_NAME, DOC_KEY))
+        if similar:
+            todo = ("새 파일을 만들지 않고, VS Code 탐색기에서 그 파일의 이름을 .env 로 바꿉니다(이름 바꾸기). 키가 든 파일이 둘이 되면 다른 하나가 GitHub 에 올라갈 수 있습니다. "
+                    "그다음 이 셀을 다시 실행합니다(%s의 08절)." % DOC_KEY)
+        raise Stop(_again(".env 파일을 찾지 못했습니다." + similar, todo))
     key = os.environ.get(KEY_NAME)
     if key is None or KEY_NAME not in _env_names(env_file):
         raise Stop(_again(".env 에 %s= 로 시작하는 줄이 없습니다." % KEY_NAME,
@@ -89,7 +93,7 @@ def _key_problem(key):
 
 def _test_call(key):
     import requests
-    body = {"model": "solar-mini4", "messages": [{"role": "user", "content": "안녕"}], "max_tokens": 1}
+    body = {"model": "solar-mini-4", "messages": [{"role": "user", "content": "안녕"}], "max_tokens": 1}
     try:
         response = requests.post(URL, headers={"Authorization": "Bearer " + key}, json=body, timeout=30)
     except requests.exceptions.Timeout:
@@ -178,13 +182,13 @@ def _http_text(status, body):
     if status == 429:
         return _again("1분 동안 보낼 수 있는 호출 수를 넘었습니다(429).", "1분쯤 기다린 뒤 이 셀을 다시 실행합니다.")
     if status == 400 and "deprecated" in message.lower():
-        return _again("지금은 쓸 수 없는 옛 모델 이름입니다(400).", 'model 의 따옴표 안을 "solar-mini4" 나 "solar-pro4" 로 바꾸고 다시 실행합니다.')
+        return _again("지금은 쓸 수 없는 옛 모델 이름입니다(400).", 'model 의 따옴표 안을 "solar-mini-4" 나 "solar-pro-4" 로 바꾸고 다시 실행합니다.')
     if status == 400 and param == "temperature":
         return _again("temperature 값이 받을 수 있는 범위를 벗어났습니다(400).", "temperature 는 0 부터 2 까지 넣을 수 있습니다. 값을 고쳐 다시 실행합니다.")
     if status == 400 and param:
         return _again("설정 값 %s 가 받을 수 있는 범위를 벗어났습니다(400)." % param, "바꾼 값을 처음 값으로 되돌리거나 고쳐 다시 실행합니다.")
     if status == 400:
-        return _again("Upstage 가 요청 내용을 받지 않았습니다(400).", '모델 이름의 철자("solar-mini4", "solar-pro4")와 바꾼 값을 확인하고 다시 실행합니다.')
+        return _again("Upstage 가 요청 내용을 받지 않았습니다(400).", '모델 이름의 철자("solar-mini-4", "solar-pro-4")와 바꾼 값을 확인하고 다시 실행합니다.')
     if status == 404:
         return _again("요청을 보낸 주소(URL)가 틀렸습니다(404).", "URL 을 %s 로 되돌리고 다시 실행합니다." % URL)
     if status >= 500:
@@ -221,6 +225,10 @@ def _explain(etype, value, tb, user_ns):
         if name in SETUP_NAMES:
             todo = "맨 위 준비 셀부터 위에서 차례로 실행한 뒤 이 셀을 다시 실행합니다."
         return _again("아직 만들지 않은 이름(%s)을 썼습니다." % name, todo)
+    if isinstance(value, UnicodeDecodeError) and _env_unreadable():
+        return _again(".env 파일을 읽을 수 없습니다. 파일의 글자 형식(UTF-16 등)이 VS Code 에서 만든 파일과 다릅니다. PowerShell 의 echo 로 만들면 이렇게 됩니다.",
+                      ".env 를 지우고 VS Code 의 새 파일로 다시 만들어 %s= 뒤에 키를 붙여 넣고 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)."
+                      % (KEY_NAME, DOC_KEY))
     if isinstance(value, UnicodeEncodeError):
         return _again("키에 한글이나 둥근 따옴표(\u201c \u201d)가 섞여 있습니다.",
                       ".env 의 = 뒤에 복사한 키만 남기고 저장한 뒤 맨 위 준비 셀을 다시 실행합니다.")
@@ -228,12 +236,24 @@ def _explain(etype, value, tb, user_ns):
     if found is not None:
         return _http_text(*found)
     if not STATE["setup_ok"]:
-        return _again("맨 위 준비 셀이 아직 통과하지 않았습니다.", "준비 셀의 안내대로 고친 뒤 준비 셀부터 위에서 차례로 다시 실행합니다.")
+        return _again("맨 위 준비 셀이 아직 통과하지 않았습니다.",
+                      "맨 위 준비 셀을 실행해 \"통과\"가 나오는지 봅니다. 준비 셀에서 이 안내가 나오면 이 화면을 강사나 현장조교에게 보여 줍니다.")
     if STATE.get("had_problem"):
         return _again("위쪽 셀이 끝까지 실행되지 않아 이 셀에 필요한 값이 비어 있습니다.",
                       "위에서 \"다시:\"가 나온 셀의 할 일을 따라 한 뒤, 그 셀부터 아래로 차례로 다시 실행합니다.")
     return _again("예상하지 못한 문제가 생겼습니다(문제 종류: %s)." % etype.__name__,
                   "바꾼 값이 있으면 처음 값으로 되돌려 다시 실행합니다. 그래도 같으면 이 화면을 강사나 현장조교에게 보여 줍니다.")
+
+
+def _env_unreadable():
+    path = Path.cwd() / ".env"
+    try:
+        path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    except OSError:
+        return False
+    return False
 
 
 def _quoted(text):
@@ -315,7 +335,8 @@ def prepare_turn(turns, turn, text, first=1):
         return False
     missing = [n for n in range(first, turn) if n not in turns]
     if missing:
-        print("%s: %d턴 셀을 먼저 실행합니다. 대화는 턴 번호 순서대로 이어집니다." % (NOT_YET, missing[0]))
+        where = "시작 셀(0턴)" if missing[0] == 0 else "%d턴 셀" % missing[0]
+        print("%s: %s을 먼저 실행합니다. 대화는 턴 번호 순서대로 이어집니다." % (NOT_YET, where))
         return False
     later = sorted(n for n in turns if n > turn)
     for n in later:
@@ -382,7 +403,7 @@ def check_applicant():
 
 
 def check_turns():
-    """과제 E 확인: 시작(0턴)부터 5턴까지의 대화가 모두 있는지, 입력 토큰이 턴마다 늘었는지 봅니다."""
+    """과제 E 확인: 시작 셀(0턴)부터 5턴까지의 대화가 모두 있는지, 입력 토큰이 턴마다 늘었는지 봅니다."""
     names = _names()
     if "turns" not in names:
         print("%s: D 묶음의 \"대화 처음으로\" 셀과 턴 셀을 먼저 실행합니다." % NOT_YET)
@@ -390,9 +411,9 @@ def check_turns():
     turns = names["turns"]
     rows = []
     for n in range(0, 6):
-        label = "시작(자기소개)" if n == 0 else "%d턴" % n
+        label = "시작 셀(0턴)" if n == 0 else "%d턴" % n
         if n not in turns:
-            rows.append(_row(label, "없음", NOT_YET, "D 묶음의 %s 셀을 실행합니다." % label))
+            rows.append(_row(label, "없음", NOT_YET, "D 묶음의 %s을 실행합니다." % (label if n == 0 else label + " 셀")))
             continue
         reply = str(turns[n].get("interviewer") or "").strip()
         tokens = turns[n].get("usage", {}).get("prompt_tokens")
@@ -424,8 +445,8 @@ def check_temperature():
 
 
 def check_submit():
-    """과제 G 확인: .env 가 내 저장소에 올라가지 않는지 세 가지를 봅니다."""
-    _guard(lambda: _show(_submit_rows()))
+    """과제 G 확인: .env 와 키가 내 저장소에 올라가지 않는지 봅니다."""
+    _guard(lambda: _show(_submit_rows(), "다시가 한 줄이라도 있으면 push 하지 않습니다."))
 
 
 def check_readme():
@@ -442,44 +463,137 @@ def _submit_rows():
     inside = _git(["rev-parse", "--is-inside-work-tree"])
     if inside is None or inside[0] != 0 or inside[1].strip() != "true":
         return [_row("git 저장소", "아님", AGAIN, "이 폴더가 git 저장소가 아닙니다. %s의 02절과 03절대로 내 저장소를 받아 그 폴더에서 엽니다." % DOC_STARTER)]
+    stop = "push 하지 않습니다. "
+    upload = _upload_candidates()
     rows = []
-    in_file = _gitignore_has_env()
-    ignored = _git(["check-ignore", "-q", ".env"])
-    ignored = ignored is not None and ignored[0] == 0
-    if in_file and ignored:
+    # 1. .gitignore 파일의 줄만 보고 판정합니다.
+    if _gitignore_has_env():
         rows.append(_row(".gitignore 에 .env", "있음", PASS))
     else:
         rows.append(_row(".gitignore 에 .env", "없음", AGAIN,
                          ".gitignore 맨 아래 새 줄에 .env 한 줄을 적고 저장한 뒤 이 셀을 다시 실행합니다(%s의 05절)." % DOC_KEY))
-    tracked = _git(["ls-files", ".env"])
-    tracked = tracked is not None and tracked[1].strip() != ""
-    pushed = _git(["log", "--remotes", "--oneline", "-1", "--", ".env"])
-    pushed = pushed is not None and pushed[1].strip() != ""
-    if pushed:
-        rows.append(_row("git 이 .env 를 기록했는지", "GitHub 에 올라간 기록이 있음", AGAIN,
-                         "올라간 키는 이미 노출된 것입니다. 먼저 %s의 07절대로 키를 폐기하고 새로 발급한 뒤 현장조교에게 알립니다." % DOC_KEY))
-    elif tracked:
-        rows.append(_row("git 이 .env 를 기록했는지", "기록하고 있음", AGAIN,
-                         "앞에서 .env 를 commit 했습니다. 더 진행하지 말고(push 하지 않음) 현장조교에게 이 화면을 보여 줍니다(%s의 06절)." % DOC_SUBMIT))
+    # 2. .env 와 비슷한 이름의 파일(.env.txt, env, .env copy 등)은 .gitignore 에 걸리지 않고 올라갑니다.
+    similar = sorted(p for p in upload if _looks_like_env(p))
+    if similar:
+        rows.append(_row(".env 와 비슷한 이름", "있음: " + ", ".join(similar[:5]), AGAIN,
+                         stop + "이 파일에도 키가 들어 있을 수 있습니다. 키는 .env 한 곳에만 두고 이 파일은 지운 뒤 이 셀을 다시 실행합니다. 이미 git add 나 commit 을 했으면 현장조교에게 이 화면을 보여 줍니다."))
     else:
-        rows.append(_row("git 이 .env 를 기록했는지", "기록하지 않음", PASS))
+        rows.append(_row(".env 와 비슷한 이름", "없음", PASS))
+    # 3. 올릴 목록(git add 로 넣은 것)과 지난 commit 을 나눠 봅니다.
+    in_head = _git(["ls-tree", "--name-only", "HEAD", "--", ".env"])
+    in_head = in_head is not None and in_head[0] == 0 and in_head[1].strip() != ""
     staged = _git(["diff", "--cached", "--name-only"])
-    staged = staged is not None and ".env" in staged[1].split()
-    status = _git(["status", "--porcelain", "--untracked-files=all"])
-    lines = status[1].splitlines() if status is not None else []
-    visible = any(line[3:].strip().strip('"') == ".env" for line in lines)
-    if staged:
+    staged = staged is not None and ".env" in staged[1].split("\n")
+    untracked = _git(["ls-files", "-o", "--exclude-standard", "--", ".env"])
+    untracked = untracked is not None and untracked[1].strip() != ""
+    if in_head:
+        rows.append(_row("올릴 목록에 .env", "지난 commit 에 들어 있음", AGAIN, stop + "아래 commit 기록 줄의 할 일을 따릅니다."))
+    elif staged:
         rows.append(_row("올릴 목록에 .env", "들어 있음(git add 로 넣음)", AGAIN,
-                         "터미널에서 git rm --cached .env 를 입력해 올릴 목록에서 뺍니다. 내 컴퓨터의 .env 는 그대로 남습니다(%s의 06절)." % DOC_SUBMIT))
-    elif visible:
-        rows.append(_row("올릴 목록에 .env", "git status 에 보임", AGAIN,
-                         "이대로 git add . 를 하면 .env 가 올라갑니다. 위 첫 줄대로 .gitignore 에 .env 를 넣은 뒤 이 셀을 다시 실행합니다."))
+                         stop + "터미널에서 git rm --cached .env 를 입력해 올릴 목록에서 뺍니다. 내 컴퓨터의 .env 는 그대로 남습니다(%s의 06절)." % DOC_SUBMIT))
+    elif untracked:
+        rows.append(_row("올릴 목록에 .env", "git add . 를 하면 들어감", AGAIN,
+                         "위 첫 줄대로 .gitignore 에 .env 를 넣은 뒤 이 셀을 다시 실행합니다."))
     else:
         rows.append(_row("올릴 목록에 .env", "없음", PASS))
-    changed = [line[3:].strip().strip('"') for line in lines if line[3:].strip().strip('"') != ".env"]
+    # 4. commit 기록: GitHub 에 올라간 것과 아직 올리지 않은 것(한 번 넣었다 뺀 commit 도)을 봅니다.
+    pushed = _git(["log", "--remotes", "--oneline", "--", ".env"])
+    pushed = pushed is not None and pushed[0] == 0 and pushed[1].strip() != ""
+    local = _git(["log", "--branches", "--not", "--remotes", "--oneline", "--", ".env"])
+    local = local[1].strip().splitlines() if local is not None and local[0] == 0 else []
+    if pushed:
+        rows.append(_row("commit 기록에 .env", "GitHub 에 올라간 commit 에 있음", AGAIN, _leaked_todo()))
+    elif local:
+        rows.append(_row("commit 기록에 .env", "아직 올리지 않은 commit %d개에 있음" % len(local), AGAIN,
+                         stop + "이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 06절)." % DOC_SUBMIT))
+    else:
+        rows.append(_row("commit 기록에 .env", "없음", PASS))
+    # 5. .env 의 키 값이 올라갈 수 있는 파일(노트북 원문 포함)과 아직 올리지 않은 commit 에 들어 있는지 봅니다.
+    rows.append(_key_row(upload, stop))
+    status = _git(["status", "--porcelain", "--untracked-files=all"])
+    changed = [line[3:].strip().strip('"') for line in (status[1].splitlines() if status is not None else [])]
+    changed = [name for name in changed if name and name != ".env"]
     if changed:
         rows.append(_row("올라갈 파일", ", ".join(changed[:8]) + (" 외 %d개" % (len(changed) - 8) if len(changed) > 8 else ""), PASS))
     return rows
+
+
+def _leaked_todo():
+    return ("push 는 더 하지 않습니다. 올라간 키는 이미 노출된 것이라 먼저 %s의 07절대로 키를 폐기하고 새로 발급합니다. "
+            "그다음 이 화면을 현장조교에게 보여 줍니다." % DOC_KEY)
+
+
+def _key_row(upload, stop):
+    env_file = Path.cwd() / ".env"
+    key = ""
+    if env_file.is_file():
+        for name, value in _env_pairs(env_file):
+            if name == KEY_NAME:
+                key = value
+    if len(key) < 8:
+        return _row("키가 든 파일", "검사할 키 없음(.env 에 키가 없음)", PASS)
+    needle = key.encode("utf-8")
+    found = []
+    for name in upload:
+        path = Path.cwd() / name
+        if name == ".env" or not path.is_file():
+            continue
+        try:
+            if path.stat().st_size <= 20 * 1024 * 1024 and needle in path.read_bytes():
+                found.append(name)
+        except OSError:
+            continue
+    local = _grep_history(key, ["--branches", "--not", "--remotes"])
+    pushed = _grep_history(key, ["--remotes"])
+    if pushed:
+        return _row("키가 든 파일", "GitHub 에 올라간 commit 의 파일에 있음: " + ", ".join(pushed[:5]), AGAIN, _leaked_todo())
+    if found or local:
+        names = sorted(set(found) | set(local))
+        todo = stop + "그 파일에서 키를 지우고 저장합니다(키는 .env 에만 둡니다). 그다음 이 셀을 다시 실행합니다."
+        if local:
+            todo = stop + "아직 올리지 않은 commit 에 키가 남아 있습니다. 이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 06절)." % DOC_SUBMIT
+        return _row("키가 든 파일", "있음: " + ", ".join(names[:5]), AGAIN, todo)
+    return _row("키가 든 파일", "없음", PASS)
+
+
+def _grep_history(key, which):
+    """commit 기록 속 파일에서 키를 찾아 파일 이름만 돌려줍니다. 키는 명령 줄에 넣지 않고 임시 파일로 넘깁니다."""
+    revs = _git(["rev-list", "--max-count=200"] + which)
+    revs = revs[1].split() if revs is not None and revs[0] == 0 else []
+    if not revs:
+        return []
+    import tempfile
+    handle, pattern = tempfile.mkstemp()
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8") as stream:
+            stream.write(key + "\n")
+        done = _git(["grep", "-l", "-F", "-f", pattern] + revs)
+    finally:
+        os.unlink(pattern)
+    if done is None or done[0] != 0:
+        return []
+    names = set()
+    for line in done[1].splitlines():
+        name = line.split(":", 1)[1] if ":" in line else line
+        if name != ".env":
+            names.add(name)
+    return sorted(names)
+
+
+def _upload_candidates():
+    """git add . 로 올라갈 수 있는 파일(이미 기록된 파일과 .gitignore 에 걸리지 않는 새 파일) 목록입니다."""
+    done = _git(["ls-files", "-co", "--exclude-standard"])
+    if done is None or done[0] != 0:
+        return []
+    return [line.strip().strip('"') for line in done[1].splitlines() if line.strip()]
+
+
+def _looks_like_env(name):
+    base = name.replace("\\", "/").split("/")[-1].lower()
+    if base in (".env", ".env.example"):
+        return False
+    return (base.startswith(".env") or base.endswith(".env") or base in ("env", "_env", "dotenv")
+            or re.match(r"^_?env[ ._(-]", base) is not None)
 
 
 def _gitignore_has_env():
@@ -495,7 +609,7 @@ def _gitignore_has_env():
 def _git(args):
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     try:
-        done = subprocess.run(["git"] + args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        done = subprocess.run(["git", "-c", "core.quotepath=false"] + args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, timeout=20, creationflags=flags, cwd=str(Path.cwd()))
     except (OSError, subprocess.SubprocessError):
         return None
@@ -635,7 +749,7 @@ def _closing(rows):
     return "모두 통과입니다."
 
 
-def _show(rows):
+def _show(rows, warning=""):
     """결과를 표로 보여 줍니다. 노트북에서는 표 모양으로, 그 밖에서는 줄 글로 나옵니다."""
     table = ["| 항목 | 읽은 값 | 결과 | 할 일 |", "|---|---|---|---|"]
     lines = []
@@ -644,6 +758,8 @@ def _show(rows):
         table.append("| %s | %s | %s | %s |" % (_md(row["item"]), _md(row["value"]), status, _md(row["todo"])))
         lines.append(("%s: %s [%s] %s" % (row["item"], row["value"], row["status"], row["todo"])).rstrip())
     closing = _closing(rows)
+    if warning and any(row["status"] == AGAIN for row in rows):
+        closing = closing + " " + warning
     try:
         from IPython import get_ipython
         from IPython.display import display
