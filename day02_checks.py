@@ -16,12 +16,11 @@ from pathlib import Path
 URL = "https://api.upstage.ai/v1/chat/completions"
 KEY_NAME = "UPSTAGE_API_KEY"
 KEYS_PAGE = "https://console.upstage.ai/api-keys"
-GUIDE_EXAMPLE_KEY = "여기에-복사한-키"  # 가이드 문서 "Upstage API 키 발급과 .env" 04절의 예시 글자
+GUIDE_EXAMPLE_KEY = "여기에-복사한-키"  # 가이드 문서 "Upstage API 키 발급과 .env" 03절의 예시 글자
 
 # "다시"가 나왔을 때 돌아갈 가이드 문서(제목과 절)
 DOC_KEY = '가이드 문서 "Upstage API 키 발급과 .env"'
-DOC_STARTER = '가이드 문서 "스타터 저장소 받기"'
-DOC_SUBMIT = '가이드 문서 "과제 제출하기"'
+DOC_MATERIALS = '문서 "2일차 실습 자료"'
 
 PASS = "통과"
 AGAIN = "다시"
@@ -46,22 +45,22 @@ def check_setup():
     env_file = folder / ".env"
     if not (folder / "pyproject.toml").is_file():
         raise Stop(_again("노트북이 스타터 저장소 폴더 밖에서 실행되고 있습니다.",
-                          "VS Code 에서 sesac-day02 폴더를 열고(%s의 05절) 그 안의 노트북을 다시 엽니다." % DOC_STARTER))
+                          "VS Code 에서 sesac-day02 폴더를 열고(%s의 04절) 그 안의 노트북을 다시 엽니다." % DOC_MATERIALS))
     example_problem = _example_has_key(folder)
     if example_problem:
         raise Stop(example_problem)
     if not env_file.is_file():
         similar = _lookalike(folder)
-        todo = ("README.md 와 같은 자리에 .env 파일을 만들고 %s= 뒤에 키를 붙여 넣어 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)."
+        todo = ("README.md 와 같은 자리에 .env 파일을 만들고 %s= 뒤에 키를 붙여 넣어 저장한 뒤 이 셀을 다시 실행합니다(%s의 03절)."
                 % (KEY_NAME, DOC_KEY))
         if similar:
             todo = ("새 파일을 만들지 않고, VS Code 탐색기에서 그 파일의 이름을 .env 로 바꿉니다(이름 바꾸기). 키가 든 파일이 둘이 되면 다른 하나가 GitHub 에 올라갈 수 있습니다. "
-                    "그다음 이 셀을 다시 실행합니다(%s의 08절)." % DOC_KEY)
+                    "그다음 이 셀을 다시 실행합니다.")
         raise Stop(_again(".env 파일을 찾지 못했습니다." + similar, todo))
     key = os.environ.get(KEY_NAME)
     if key is None or KEY_NAME not in _env_names(env_file):
         raise Stop(_again(".env 에 %s= 로 시작하는 줄이 없습니다." % KEY_NAME,
-                          "이름을 .env.example 에 적힌 %s 와 글자 하나까지 똑같이 적고 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)."
+                          "이름을 .env.example 에 적힌 %s 와 글자 하나까지 똑같이 적고 저장한 뒤 이 셀을 다시 실행합니다(%s의 03절)."
                           % (KEY_NAME, DOC_KEY)))
     problem = _key_problem(key)
     if problem:
@@ -111,8 +110,8 @@ def _example_has_key(folder):
     for name, value in _env_pairs(example):
         if name == KEY_NAME and value and GUIDE_EXAMPLE_KEY not in value:
             return _again(".env.example 에 키가 적혀 있습니다. .env.example 은 GitHub 에 함께 올라가는 예시 파일입니다.",
-                          ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다(%s의 08절). 이미 push 했다면 그 키는 폐기하고 새로 발급합니다(07절)."
-                          % (KEY_NAME, DOC_KEY))
+                          ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다. 이미 push 했다면 그 키는 폐기하고 새로 발급합니다(06절)."
+                          % KEY_NAME)
     return None
 
 
@@ -170,7 +169,7 @@ def _http_text(status, body):
         return _again("Upstage 가 이 계정을 막았습니다(401).", "키를 새로 만들어도 풀리지 않습니다. 강사에게 이 화면을 보여 줍니다.")
     if status == 401:
         return _again("키가 맞지 않습니다(401). 키의 일부만 복사했거나, 다른 글자가 섞였거나, 이미 폐기한 키일 수 있습니다.",
-                      "API 키 관리 페이지(%s)에서 키를 다시 복사하거나 새로 발급해 .env 의 = 뒤에 붙여 넣고 저장한 뒤, 맨 위 준비 셀을 다시 실행합니다(%s의 04절과 08절)."
+                      "API 키 관리 페이지(%s)에서 키를 다시 복사하거나 새로 발급해 .env 의 = 뒤에 붙여 넣고 저장한 뒤, 맨 위 준비 셀을 다시 실행합니다(%s의 03절)."
                       % (KEYS_PAGE, DOC_KEY))
     if status == 403 and ("credit" in message.lower() or code == "api_key_is_not_allowed"):
         return _again("키는 맞지만 계정에 크레딧이 없어 Upstage 가 호출을 막았습니다(403).",
@@ -217,8 +216,8 @@ def _explain(etype, value, tb, user_ns):
             return _network_text()
     if isinstance(value, ModuleNotFoundError):
         return _again("이 노트북에 필요한 패키지(%s)를 찾지 못했습니다. 커널이 이 폴더의 .venv 가 아닐 때 생깁니다." % (value.name or "?"),
-                      "노트북 오른쪽 위의 커널을 .venv 가 들어간 항목으로 고릅니다(%s의 05절). 목록에 없으면 터미널에서 이 폴더로 와 uv sync 를 한 뒤 고르고, 맨 위 준비 셀부터 다시 실행합니다."
-                      % DOC_STARTER)
+                      "노트북 오른쪽 위의 커널을 .venv 가 들어간 항목으로 고릅니다(%s의 04절). 목록에 없으면 터미널에서 이 폴더로 와 uv sync 를 한 뒤 고르고, 맨 위 준비 셀부터 다시 실행합니다."
+                      % DOC_MATERIALS)
     if isinstance(value, NameError):
         name = getattr(value, "name", None) or _quoted(str(value))
         todo = "이 셀보다 위의 셀을 위에서부터 차례로 실행한 뒤 이 셀을 다시 실행합니다. VS Code 를 다시 열었거나 커널을 다시 시작했다면 맨 위 준비 셀부터 실행합니다."
@@ -227,7 +226,7 @@ def _explain(etype, value, tb, user_ns):
         return _again("아직 만들지 않은 이름(%s)을 썼습니다." % name, todo)
     if isinstance(value, UnicodeDecodeError) and _env_unreadable():
         return _again(".env 파일을 읽을 수 없습니다. 파일의 글자 형식(UTF-16 등)이 VS Code 에서 만든 파일과 다릅니다. PowerShell 의 echo 로 만들면 이렇게 됩니다.",
-                      ".env 를 지우고 VS Code 의 새 파일로 다시 만들어 %s= 뒤에 키를 붙여 넣고 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)."
+                      ".env 를 지우고 VS Code 의 새 파일로 다시 만들어 %s= 뒤에 키를 붙여 넣고 저장한 뒤 이 셀을 다시 실행합니다(%s의 03절)."
                       % (KEY_NAME, DOC_KEY))
     if isinstance(value, UnicodeEncodeError):
         return _again("키에 한글이나 둥근 따옴표(\u201c \u201d)가 섞여 있습니다.",
@@ -462,7 +461,7 @@ def _submit_rows():
         return [_row("git", "찾지 못함", AGAIN, "git 이 설치돼 있어야 합니다. 1일차 가이드 문서 \"Git 설치 및 설정\"을 보고, VS Code 를 다시 연 뒤 이 셀을 실행합니다.")]
     inside = _git(["rev-parse", "--is-inside-work-tree"])
     if inside is None or inside[0] != 0 or inside[1].strip() != "true":
-        return [_row("git 저장소", "아님", AGAIN, "이 폴더가 git 저장소가 아닙니다. %s의 02절과 03절대로 내 저장소를 받아 그 폴더에서 엽니다." % DOC_STARTER)]
+        return [_row("git 저장소", "아님", AGAIN, "이 폴더가 git 저장소가 아닙니다. %s의 02절과 03절대로 내 저장소를 받아 그 폴더에서 엽니다." % DOC_MATERIALS)]
     stop = "push 하지 않습니다. "
     upload = _upload_candidates()
     rows = []
@@ -471,7 +470,7 @@ def _submit_rows():
         rows.append(_row(".gitignore 에 .env", "있음", PASS))
     else:
         rows.append(_row(".gitignore 에 .env", "없음", AGAIN,
-                         ".gitignore 맨 아래 새 줄에 .env 한 줄을 적고 저장한 뒤 이 셀을 다시 실행합니다(%s의 05절)." % DOC_KEY))
+                         ".gitignore 맨 아래 새 줄에 .env 한 줄을 적고 저장한 뒤 이 셀을 다시 실행합니다(%s의 04절)." % DOC_KEY))
     # 2. .env 와 비슷한 이름의 파일(.env.txt, env, .env copy 등)은 .gitignore 에 걸리지 않고 올라갑니다.
     similar = sorted(p for p in upload if _looks_like_env(p))
     if similar:
@@ -490,7 +489,7 @@ def _submit_rows():
         rows.append(_row("올릴 목록에 .env", "지난 commit 에 들어 있음", AGAIN, stop + "아래 commit 기록 줄의 할 일을 따릅니다."))
     elif staged:
         rows.append(_row("올릴 목록에 .env", "들어 있음(git add 로 넣음)", AGAIN,
-                         stop + "터미널에서 git rm --cached .env 를 입력해 올릴 목록에서 뺍니다. 내 컴퓨터의 .env 는 그대로 남습니다(%s의 06절)." % DOC_SUBMIT))
+                         stop + "터미널에서 git rm --cached .env 를 입력해 올릴 목록에서 뺍니다. 내 컴퓨터의 .env 는 그대로 남습니다(%s의 09절)." % DOC_MATERIALS))
     elif untracked:
         rows.append(_row("올릴 목록에 .env", "git add . 를 하면 들어감", AGAIN,
                          "위 첫 줄대로 .gitignore 에 .env 를 넣은 뒤 이 셀을 다시 실행합니다."))
@@ -505,7 +504,7 @@ def _submit_rows():
         rows.append(_row("commit 기록에 .env", "GitHub 에 올라간 commit 에 있음", AGAIN, _leaked_todo()))
     elif local:
         rows.append(_row("commit 기록에 .env", "아직 올리지 않은 commit %d개에 있음" % len(local), AGAIN,
-                         stop + "이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 06절)." % DOC_SUBMIT))
+                         stop + "이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 09절)." % DOC_MATERIALS))
     else:
         rows.append(_row("commit 기록에 .env", "없음", PASS))
     # 5. .env 의 키 값이 올라갈 수 있는 파일(노트북 원문 포함)과 아직 올리지 않은 commit 에 들어 있는지 봅니다.
@@ -519,7 +518,7 @@ def _submit_rows():
 
 
 def _leaked_todo():
-    return ("push 는 더 하지 않습니다. 올라간 키는 이미 노출된 것이라 먼저 %s의 07절대로 키를 폐기하고 새로 발급합니다. "
+    return ("push 는 더 하지 않습니다. 올라간 키는 이미 노출된 것이라 먼저 %s의 06절대로 키를 폐기하고 새로 발급합니다. "
             "그다음 이 화면을 현장조교에게 보여 줍니다." % DOC_KEY)
 
 
@@ -551,7 +550,7 @@ def _key_row(upload, stop):
         names = sorted(set(found) | set(local))
         todo = stop + "그 파일에서 키를 지우고 저장합니다(키는 .env 에만 둡니다). 그다음 이 셀을 다시 실행합니다."
         if local:
-            todo = stop + "아직 올리지 않은 commit 에 키가 남아 있습니다. 이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 06절)." % DOC_SUBMIT
+            todo = stop + "아직 올리지 않은 commit 에 키가 남아 있습니다. 이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다(%s의 09절)." % DOC_MATERIALS
         return _row("키가 든 파일", "있음: " + ", ".join(names[:5]), AGAIN, todo)
     return _row("키가 든 파일", "없음", PASS)
 
