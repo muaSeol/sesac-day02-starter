@@ -8,7 +8,8 @@ Solar 를 호출해 보고 면접 연습 챗봇 과제를 만드는 저장소입
 |---|---|---|
 | 함께 따라 하기 실습 | `day02_01_first_call.ipynb` | Solar 첫 호출과 파이썬 읽기를 합니다(먼저 엽니다) |
 | 함께 따라 하기 실습 | `day02_02_control.ipynb` | 답 조절, 토큰, 멀티턴을 실습합니다 |
-| 함께 따라 하기 실습 | `day02_03_hallucination.ipynb` | 환각과 한계를 실습합니다 |
+| 함께 따라 하기 실습 | `day02_03_multiturn_chat.py` | 터미널에서 while 문으로 멀티턴 대화를 이어 갑니다 |
+| 함께 따라 하기 실습 | `day02_04_hallucination.ipynb` | 환각, 한계, 편향을 실습합니다 |
 | 과제형 실습 | `day02_hw_interview_chatbot.ipynb` | 면접 연습 챗봇 과제를 합니다 |
 
 함께 따라 하기 실습은 주강사와, 과제형 실습은 현장조교와 합니다.
@@ -19,7 +20,7 @@ Solar 를 호출해 보고 면접 연습 챗봇 과제를 만드는 저장소입
 
 ### 환각 사례 1건
 
-`day02_03_hallucination.ipynb` 에서 확인한 사례를 아래 네 줄에 적습니다.
+`day02_04_hallucination.ipynb` 에서 확인한 사례를 아래 네 줄에 적습니다.
 
 - 질문:
 - 모델의 답(틀린 부분):
