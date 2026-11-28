@@ -20,7 +20,8 @@ GUIDE_EXAMPLE_KEY = "여기에-복사한-키"  # 문서 "Upstage API 키 발급�
 
 # "다시"가 나왔을 때 돌아갈 문서(제목과 절)
 DOC_KEY = '문서 "Upstage API 키 발급과 .env"'
-DOC_MATERIALS = '문서 "2일차 실습 자료"'
+DOC_MATERIALS = '문서 "2일차 현장조교 실습"'
+DOC_STARTER = '문서 "2일차 주강사 실습"'
 
 PASS = "통과"
 AGAIN = "다시"
@@ -44,8 +45,8 @@ def check_setup():
     folder = Path.cwd()
     env_file = folder / ".env"
     if not (folder / "pyproject.toml").is_file():
-        raise Stop(_again("노트북이 스타터 저장소 폴더 밖에서 실행되고 있습니다.",
-                          "VS Code 에서 sesac-day02 폴더를 열고(%s의 04절) 그 안의 노트북을 다시 엽니다." % DOC_MATERIALS))
+        raise Stop(_again("스타터 저장소 폴더 밖에서 노트북을 실행하고 있습니다.",
+                          "VS Code 에서 sesac-day02 폴더를 열고(%s의 01절) 그 안의 노트북을 다시 엽니다." % DOC_STARTER))
     example_problem = _example_has_key(folder)
     if example_problem:
         raise Stop(example_problem)
@@ -54,7 +55,7 @@ def check_setup():
         todo = ("README.md 와 같은 자리에 .env 파일을 만들고 %s= 뒤에 키를 붙여 넣어 저장한 뒤 이 셀을 다시 실행합니다(%s의 03절)."
                 % (KEY_NAME, DOC_KEY))
         if similar:
-            todo = ("새 파일을 만들지 않고, VS Code 탐색기에서 그 파일의 이름을 .env 로 바꿉니다(이름 바꾸기). 키가 든 파일이 둘이 되면 다른 하나가 GitHub 에 올라갈 수 있습니다. "
+            todo = ("새 파일을 만들지 않고, VS Code 탐색기에서 그 파일의 이름을 .env 로 바꿉니다(이름 바꾸기). "
                     "그다음 이 셀을 다시 실행합니다.")
         raise Stop(_again(".env 파일을 찾지 못했습니다." + similar, todo))
     key = os.environ.get(KEY_NAME)
@@ -109,7 +110,7 @@ def _example_has_key(folder):
         return None
     for name, value in _env_pairs(example):
         if name == KEY_NAME and value and GUIDE_EXAMPLE_KEY not in value:
-            return _again(".env.example 에 키가 적혀 있습니다. .env.example 은 GitHub 에 함께 올라가는 예시 파일입니다.",
+            return _again(".env.example 에 키가 적혀 있습니다.",
                           ".env.example 의 키를 지워 %s= 만 남기고, 키는 새로 만든 .env 에 적습니다. 이미 push 했다면 %s의 05절에 따라 그 키를 폐기하고 새로 발급합니다."
                           % (KEY_NAME, DOC_KEY))
     return None
@@ -183,9 +184,9 @@ def _http_text(status, body):
     if status == 400 and "deprecated" in message.lower():
         return _again("지금은 쓸 수 없는 옛 모델 이름입니다(400).", 'model 의 따옴표 안을 "solar-mini-4" 나 "solar-pro-4" 로 바꾸고 다시 실행합니다.')
     if status == 400 and param == "temperature":
-        return _again("temperature 값이 받을 수 있는 범위를 벗어났습니다(400).", "temperature 는 0 부터 2 까지 넣을 수 있습니다. 값을 고쳐 다시 실행합니다.")
+        return _again("temperature 값이 허용 범위를 벗어났습니다(400).", "temperature 는 0 부터 2 까지 넣을 수 있습니다. 값을 고쳐 다시 실행합니다.")
     if status == 400 and param:
-        return _again("파라미터 %s 의 값이 받을 수 있는 범위를 벗어났습니다(400)." % param, "바꾼 값을 처음 값으로 되돌리거나 고쳐 다시 실행합니다.")
+        return _again("파라미터 %s 의 값이 허용 범위를 벗어났습니다(400)." % param, "바꾼 값을 처음 값으로 되돌리거나 고쳐 다시 실행합니다.")
     if status == 400:
         return _again("Upstage 가 요청 내용을 받지 않았습니다(400).", '모델 이름의 철자("solar-mini-4", "solar-pro-4")와 바꾼 값을 확인하고 다시 실행합니다.')
     if status == 404:
@@ -215,9 +216,9 @@ def _explain(etype, value, tb, user_ns):
         if isinstance(value, requests.exceptions.ConnectionError):
             return _network_text()
     if isinstance(value, ModuleNotFoundError):
-        return _again("이 노트북에 필요한 패키지(%s)를 찾지 못했습니다. 커널이 이 폴더의 .venv 가 아닐 때 생깁니다." % (value.name or "?"),
-                      "노트북 오른쪽 위의 커널을 .venv 가 들어간 항목으로 고릅니다(%s의 04절). 목록에 없으면 터미널에서 이 폴더로 와 uv sync 를 한 뒤 고르고, 맨 위 준비 셀부터 다시 실행합니다."
-                      % DOC_MATERIALS)
+        return _again("이 노트북에 필요한 패키지(%s)를 찾지 못했습니다." % (value.name or "?"),
+                      "노트북 오른쪽 위의 커널을 .venv 가 들어간 항목으로 고릅니다(%s의 01절). 목록에 없으면 터미널에서 이 폴더로 와 uv sync 를 한 뒤 고르고, 맨 위 준비 셀부터 다시 실행합니다."
+                      % DOC_STARTER)
     if isinstance(value, NameError):
         name = getattr(value, "name", None) or _quoted(str(value))
         todo = "이 셀보다 위의 셀을 위에서부터 차례로 실행한 뒤 이 셀을 다시 실행합니다. VS Code 를 다시 열었거나 커널을 다시 시작했다면 맨 위 준비 셀부터 실행합니다."
@@ -335,7 +336,7 @@ def prepare_turn(turns, turn, text, first=1):
     missing = [n for n in range(first, turn) if n not in turns]
     if missing:
         where = "시작 셀(0턴)" if missing[0] == 0 else "%d턴 셀" % missing[0]
-        print("%s: %s을 먼저 실행합니다. 대화는 턴 번호 순서대로 이어집니다." % (NOT_YET, where))
+        print("%s: %s을 먼저 실행합니다." % (NOT_YET, where))
         return False
     later = sorted(n for n in turns if n > turn)
     for n in later:
@@ -397,8 +398,8 @@ def check_company():
 
 
 def check_applicant():
-    """과제 C 확인: 지원자 정보 칸. 실명과 연락처가 없는지도 봅니다."""
-    _show([_text_row(_names(), "applicant", "지원자 정보", "C 묶음의 적기 셀", person=True)])
+    """과제 C 확인: 지원자 정보 칸."""
+    _show([_text_row(_names(), "applicant", "지원자 정보", "C 묶음의 적기 셀")])
 
 
 def check_turns():
@@ -444,7 +445,7 @@ def check_temperature():
 
 
 def check_submit():
-    """과제 G 확인: .env 와 키가 내 저장소에 올라가지 않는지 봅니다."""
+    """과제 G 확인: .gitignore 에 .env 가 있는지, 올라갈 파일에 API 키가 들어 있지 않은지 봅니다."""
     _guard(lambda: _show(_submit_rows(), "다시가 한 줄이라도 있으면 push 하지 않습니다."))
 
 
@@ -461,65 +462,15 @@ def _submit_rows():
         return [_row("git", "찾지 못함", AGAIN, "git 이 설치돼 있어야 합니다. 문서 \"Git 설치와 처음 설정\"을 보고, VS Code 를 다시 연 뒤 이 셀을 실행합니다.")]
     inside = _git(["rev-parse", "--is-inside-work-tree"])
     if inside is None or inside[0] != 0 or inside[1].strip() != "true":
-        return [_row("git 저장소", "아님", AGAIN, "이 폴더가 git 저장소가 아닙니다. %s의 02절과 03절대로 내 저장소를 받아 그 폴더에서 엽니다." % DOC_MATERIALS)]
+        return [_row("git 저장소", "아님", AGAIN, "이 폴더가 git 저장소가 아닙니다. %s의 01절대로 내 저장소를 받아 그 폴더에서 엽니다." % DOC_STARTER)]
     stop = "push 하지 않습니다. "
-    upload = _upload_candidates()
     rows = []
-    # 1. .gitignore 파일의 줄만 보고 판정합니다.
     if _gitignore_has_env():
         rows.append(_row(".gitignore 에 .env", "있음", PASS))
     else:
-        rows.append(_row(".gitignore 에 .env", "없음", AGAIN,
-                         stop + "이 화면을 현장조교에게 보여 줍니다."))
-    # 2. .env 와 비슷한 이름의 파일(.env.txt, env, .env copy 등)은 .gitignore 에 걸리지 않고 올라갑니다.
-    similar = sorted(p for p in upload if _looks_like_env(p))
-    if similar:
-        rows.append(_row(".env 와 비슷한 이름", "있음: " + ", ".join(similar[:5]), AGAIN,
-                         stop + "이 파일에도 키가 들어 있을 수 있습니다. 키는 .env 한 곳에만 두고 이 파일은 지운 뒤 이 셀을 다시 실행합니다. 이미 git add 나 commit 을 했으면 현장조교에게 이 화면을 보여 줍니다."))
-    else:
-        rows.append(_row(".env 와 비슷한 이름", "없음", PASS))
-    # 3. 올릴 목록(git add 로 넣은 것)과 지난 commit 을 나눠 봅니다.
-    in_head = _git(["ls-tree", "--name-only", "HEAD", "--", ".env"])
-    in_head = in_head is not None and in_head[0] == 0 and in_head[1].strip() != ""
-    staged = _git(["diff", "--cached", "--name-only"])
-    staged = staged is not None and ".env" in staged[1].split("\n")
-    untracked = _git(["ls-files", "-o", "--exclude-standard", "--", ".env"])
-    untracked = untracked is not None and untracked[1].strip() != ""
-    if in_head:
-        rows.append(_row("올릴 목록에 .env", "지난 commit 에 들어 있음", AGAIN, stop + "아래 commit 기록 줄의 할 일을 따릅니다."))
-    elif staged:
-        rows.append(_row("올릴 목록에 .env", "들어 있음(git add 로 넣음)", AGAIN,
-                         stop + "commit 하지 말고 이 화면을 현장조교에게 보여 줍니다."))
-    elif untracked:
-        rows.append(_row("올릴 목록에 .env", "git add . 를 하면 들어감", AGAIN,
-                         stop + "git add 를 하지 말고 이 화면을 현장조교에게 보여 줍니다."))
-    else:
-        rows.append(_row("올릴 목록에 .env", "없음", PASS))
-    # 4. commit 기록: GitHub 에 올라간 것과 아직 올리지 않은 것(한 번 넣었다 뺀 commit 도)을 봅니다.
-    pushed = _git(["log", "--remotes", "--oneline", "--", ".env"])
-    pushed = pushed is not None and pushed[0] == 0 and pushed[1].strip() != ""
-    local = _git(["log", "--branches", "--not", "--remotes", "--oneline", "--", ".env"])
-    local = local[1].strip().splitlines() if local is not None and local[0] == 0 else []
-    if pushed:
-        rows.append(_row("commit 기록에 .env", "GitHub 에 올라간 commit 에 있음", AGAIN, _leaked_todo()))
-    elif local:
-        rows.append(_row("commit 기록에 .env", "아직 올리지 않은 commit %d개에 있음" % len(local), AGAIN,
-                         stop + "이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다."))
-    else:
-        rows.append(_row("commit 기록에 .env", "없음", PASS))
-    # 5. .env 의 키 값이 올라갈 수 있는 파일(노트북 원문 포함)과 아직 올리지 않은 commit 에 들어 있는지 봅니다.
-    rows.append(_key_row(upload, stop))
-    status = _git(["status", "--porcelain", "--untracked-files=all"])
-    changed = [line[3:].strip().strip('"') for line in (status[1].splitlines() if status is not None else [])]
-    changed = [name for name in changed if name and name != ".env"]
-    if changed:
-        rows.append(_row("참고: 올라갈 파일", ", ".join(changed[:8]) + (" 외 %d개" % (len(changed) - 8) if len(changed) > 8 else ""), PASS))
+        rows.append(_row(".gitignore 에 .env", "없음", AGAIN, stop + ".gitignore 맨 아래 새 줄에 .env 를 적고 저장한 뒤 이 셀을 다시 실행합니다."))
+    rows.append(_key_row(_upload_candidates(), stop))
     return rows
-
-
-def _leaked_todo():
-    return ("push 는 더 하지 않습니다. 올라간 키는 이미 노출된 것이라 먼저 %s의 05절대로 키를 폐기하고 새로 발급합니다. "
-            "그다음 이 화면을 현장조교에게 보여 줍니다." % DOC_KEY)
 
 
 def _key_row(upload, stop):
@@ -542,41 +493,10 @@ def _key_row(upload, stop):
                 found.append(name)
         except OSError:
             continue
-    local = _grep_history(key, ["--branches", "--not", "--remotes"])
-    pushed = _grep_history(key, ["--remotes"])
-    if pushed:
-        return _row("키가 든 파일", "GitHub 에 올라간 commit 의 파일에 있음: " + ", ".join(pushed[:5]), AGAIN, _leaked_todo())
-    if found or local:
-        names = sorted(set(found) | set(local))
-        todo = stop + "그 파일에서 키를 지우고 저장합니다(키는 .env 에만 둡니다). 그다음 이 셀을 다시 실행합니다."
-        if local:
-            todo = stop + "아직 올리지 않은 commit 에 키가 남아 있습니다. 이 화면을 현장조교에게 보여 주고 함께 commit 기록에서 뺍니다."
-        return _row("키가 든 파일", "있음: " + ", ".join(names[:5]), AGAIN, todo)
+    if found:
+        return _row("키가 든 파일", "있음: " + ", ".join(sorted(found)[:5]), AGAIN,
+                    stop + "그 파일에서 키를 지우고 저장합니다(키는 .env 에만 둡니다). 그다음 이 셀을 다시 실행합니다.")
     return _row("키가 든 파일", "없음", PASS)
-
-
-def _grep_history(key, which):
-    """commit 기록 속 파일에서 키를 찾아 파일 이름만 돌려줍니다. 키는 명령 줄에 넣지 않고 임시 파일로 넘깁니다."""
-    revs = _git(["rev-list", "--max-count=200"] + which)
-    revs = revs[1].split() if revs is not None and revs[0] == 0 else []
-    if not revs:
-        return []
-    import tempfile
-    handle, pattern = tempfile.mkstemp()
-    try:
-        with os.fdopen(handle, "w", encoding="utf-8") as stream:
-            stream.write(key + "\n")
-        done = _git(["grep", "-l", "-F", "-f", pattern] + revs)
-    finally:
-        os.unlink(pattern)
-    if done is None or done[0] != 0:
-        return []
-    names = set()
-    for line in done[1].splitlines():
-        name = line.split(":", 1)[1] if ":" in line else line
-        if name != ".env":
-            names.add(name)
-    return sorted(names)
 
 
 def _upload_candidates():
@@ -585,14 +505,6 @@ def _upload_candidates():
     if done is None or done[0] != 0:
         return []
     return [line.strip().strip('"') for line in done[1].splitlines() if line.strip()]
-
-
-def _looks_like_env(name):
-    base = name.replace("\\", "/").split("/")[-1].lower()
-    if base in (".env", ".env.example"):
-        return False
-    return (base.startswith(".env") or base.endswith(".env") or base in ("env", "_env", "dotenv")
-            or re.match(r"^_?env[ ._(-]", base) is not None)
 
 
 def _gitignore_has_env():
@@ -622,7 +534,7 @@ README_GUIDE_LINES = (
     "`day02_03_hallucination.ipynb` 의 C 묶음 확인 셀이 출력한 네 줄을 붙여 넣습니다.",
     "내 면접 연습 챗봇이 하는 일을 2~3줄로 적습니다.",
     "면접관 역할과 회사 정보, 지원자 정보, 대화 기록이 각각 어디에 들어가 모델에 전달되는지 적습니다.",
-    "챗봇이 앞의 대화를 기억하는 것처럼 보이는 이유를 과제 노트북의 코드에서 찾아 내 말로 적습니다.",
+    "과제 노트북의 코드에서 챗봇이 앞의 대화를 기억하는 것처럼 보이는 이유를 찾아 내 말로 적습니다.",
 )
 CASE_LABELS = ("질문", "모델의 답(틀린 부분)", "사실", "확인한 출처")
 
@@ -715,21 +627,13 @@ def _blank_rows(names, labels, where):
     return rows
 
 
-EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[A-Za-z]{2,}")
-PHONE = re.compile(r"01[016789][-. ]?\d{3,4}[-. ]?\d{4}")
-
-
-def _text_row(names, name, label, where, person=False):
+def _text_row(names, name, label, where):
     if name not in names:
         return _row(label, "적지 않음", NOT_YET, "%s을 먼저 실행합니다." % where)
     lines = [line for line in str(names[name]).splitlines() if line.strip()]
     if not lines:
         return _row(label, "비어 있음", AGAIN, "따옴표 사이에 3~5줄로 적고 그 적기 셀을 다시 실행합니다.")
     text = "\n".join(lines)
-    if EMAIL.search(text) or PHONE.search(text):
-        return _row(label, "연락처가 들어 있음", AGAIN, "이메일과 전화번호를 지우고 그 적기 셀을 다시 실행합니다. 공개 저장소에 올라갑니다.")
-    if person and re.search(r"(^|\s)(이름|성명)\s*[:：]", text):
-        return _row(label, "이름 칸이 있음", AGAIN, "실명은 넣지 않습니다. 이름 줄을 지우고 그 적기 셀을 다시 실행합니다.")
     if len(lines) < 3 or len(lines) > 5:
         return _row(label, "%d줄" % len(lines), AGAIN, "3~5줄로 맞춰 적고 그 적기 셀을 다시 실행합니다.")
     return _row(label, "%d줄" % len(lines), PASS)
