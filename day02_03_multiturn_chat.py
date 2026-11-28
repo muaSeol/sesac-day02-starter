@@ -24,10 +24,13 @@ def chat(messages, model="solar-mini-4", **settings):
 
 system = {"role": "system", "content": "너는 IT 회사의 면접관이다. 지원자의 대답마다 꼬리 질문을 하나만 한다. 두 문장 안에 말한다."}
 messages = [system]  # 대화가 이 리스트에 쌓입니다
-turns = 0
+turn_count = 0
 
 while True:
-    text = input("나: ").strip()
+    try:
+        text = input("나: ").strip()
+    except (KeyboardInterrupt, EOFError):  # Ctrl+C 나 입력 끝이면 대화를 마칩니다
+        break
     if text == "종료":
         break
     if not text:
@@ -37,12 +40,12 @@ while True:
         result = chat(messages)  # 쌓인 messages 전체를 보냅니다
     except requests.RequestException as error:
         print("호출하지 못했습니다:", error)
-        print("401 이면 키를, 403 이면 크레딧을 확인합니다.")
+        print("401 이면 API 키를 확인합니다. 403 이면 크레딧을 확인합니다.")
         break
     answer = result["choices"][0]["message"]["content"]
     messages.append({"role": "assistant", "content": answer})  # 모델의 답도 붙입니다
-    turns += 1
+    turn_count += 1
     print("면접관:", answer)
-    print(f"[{turns}턴] 입력 토큰 {result['usage']['prompt_tokens']}개")
+    print(f"[{turn_count}턴] 입력 토큰 {result['usage']['prompt_tokens']}개")
 
-print(f"대화를 마칩니다. 모두 {turns}턴이었습니다.")
+print(f"대화를 마칩니다. 모두 {turn_count}턴이었습니다.")
