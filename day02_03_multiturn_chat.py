@@ -24,20 +24,29 @@ def chat(messages, model="solar-mini-4", **settings):
 
 system = {"role": "system", "content": "너는 IT 회사의 면접관이다. 지원자의 첫 메시지를 들으면 면접을 시작하는 질문을 하나 한다. 이후 지원자의 대답마다 꼬리 질문을 하나만 한다."}
 messages = [system]  # 대화가 이 리스트에 쌓입니다
-turn_count = 0
 
+
+def chat_turn(text):
+    # 1. 내 말(text)을 user 메시지로 messages 에 붙입니다
+    messages.append({"role": "user", "content": text})
+    # 2. 쌓인 messages 전체를 chat 으로 보내고, 응답을 result 에 담습니다
+    result = chat(messages)
+    # 3. result 에서 모델의 답을 꺼내 answer 에 담습니다
+    answer = result["choices"][0]["message"]["content"]
+    # 4. 모델의 답(answer)을 assistant 메시지로 messages 에 붙입니다
+    messages.append({"role": "assistant", "content": answer})
+    print("모델:", answer)
+
+
+turn_count = 0
 while True:
     text = input("나: ").strip()
     if text == "종료":
         break
     if not text:
         continue  # 빈 줄이면 다시 입력받습니다
-    messages.append({"role": "user", "content": text})  # 이번 말을 붙입니다
-    result = chat(messages)  # 쌓인 messages 전체를 보냅니다
-    answer = result["choices"][0]["message"]["content"]
-    messages.append({"role": "assistant", "content": answer})  # 모델의 답도 붙입니다
+    chat_turn(text)  # 한 턴을 주고받습니다
     turn_count += 1
-    print("면접관:", answer)
-    print(f"[{turn_count}턴] 입력 토큰 {result['usage']['prompt_tokens']}개")
+    print(f"[{turn_count}턴] messages 개수 {len(messages)}개")
 
 print(f"대화를 마칩니다. 모두 {turn_count}턴이었습니다.")
