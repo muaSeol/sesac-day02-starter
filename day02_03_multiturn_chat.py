@@ -27,21 +27,13 @@ messages = [system]  # 대화가 이 리스트에 쌓입니다
 turn_count = 0
 
 while True:
-    try:
-        text = input("나: ").strip()
-    except (KeyboardInterrupt, EOFError):  # Ctrl+C 나 입력 끝이면 대화를 마칩니다
-        break
+    text = input("나: ").strip()
     if text == "종료":
         break
     if not text:
         continue  # 빈 줄이면 다시 입력받습니다
     messages.append({"role": "user", "content": text})  # 이번 말을 붙입니다
-    try:
-        result = chat(messages)  # 쌓인 messages 전체를 보냅니다
-    except requests.RequestException as error:
-        print("호출하지 못했습니다:", error)
-        print("401 이면 API 키를 확인합니다. 403 이면 크레딧을 확인합니다.")
-        break
+    result = chat(messages)  # 쌓인 messages 전체를 보냅니다
     answer = result["choices"][0]["message"]["content"]
     messages.append({"role": "assistant", "content": answer})  # 모델의 답도 붙입니다
     turn_count += 1
