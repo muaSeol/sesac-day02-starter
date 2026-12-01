@@ -13,12 +13,13 @@ URL = "https://api.upstage.ai/v1/chat/completions"
 headers = {"Authorization": "Bearer " + API_KEY}
 
 
+# **settings는 이름 붙인 추가 설정을 딕셔너리로 받습니다
 def chat(messages, model="solar-mini-4", **settings):
     """messages 를 보내고 응답 JSON 전체(result)를 돌려줍니다. settings 에는 temperature 같은 파라미터를 넣습니다."""
-    body = {"model": model, "messages": messages, **settings}
-    response = requests.post(URL, headers=headers, json=body)
+    body = {"model": model, "messages": messages, **settings}  # 추가 설정을 body에 펼쳐 넣습니다
+    response = requests.post(URL, headers=headers, json=body)  # API에 요청을 보냅니다
     response.raise_for_status()
-    result = response.json()
+    result = response.json()  # 응답 JSON을 파이썬 딕셔너리로 바꿉니다
     return result
 
 
