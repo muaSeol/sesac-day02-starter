@@ -22,7 +22,7 @@ def chat(messages, model="solar-mini-4", **settings):
     return result
 
 
-system = {"role": "system", "content": "너는 IT 회사의 면접관이다. 지원자의 대답마다 꼬리 질문을 하나만 한다. 두 문장 안에 말한다."}
+system = {"role": "system", "content": "너는 IT 회사의 면접관이다. 지원자의 첫 메시지를 들으면 면접을 시작하는 질문을 하나 한다. 이후 지원자의 대답마다 꼬리 질문을 하나만 한다."}
 messages = [system]  # 대화가 이 리스트에 쌓입니다
 turn_count = 0
 
